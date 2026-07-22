@@ -30,8 +30,9 @@ test("server-renders the daily English lesson", async () => {
   const html = await response.text();
   assert.match(html, /<title>EnglishDaily — Today&#x27;s English Lesson<\/title>/i);
   assert.match(html, /Meet new people/);
-  assert.match(html, /Watch today’s video/);
-  assert.match(html, /Meet today’s vocabulary/);
-  assert.match(html, /Finish with a listening test/);
+  assert.match(html, /Listen for the main idea/);
+  assert.match(html, /I’ve finished listening/);
+  assert.match(html, /Listen · Learn · Practise · Test/);
+  assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
