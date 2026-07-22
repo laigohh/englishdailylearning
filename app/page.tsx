@@ -1,5 +1,5 @@
-import DailyLesson from "./ui/DailyLesson";
+import HomePage from "./ui/HomePage";
 
 export default function Home() {
-  return <DailyLesson />;
+  return <HomePage />;
 }

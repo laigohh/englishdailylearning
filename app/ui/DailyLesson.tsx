@@ -156,22 +156,22 @@ function Header() {
   }, [menuOpen]);
 
   const links = [
+    ["🏠", "Home", "/"],
     ["☀️", "Today’s lesson", "#top"],
-    ["🧭", "How it works", "#lesson-progress"],
   ];
 
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-slate-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-          <a href="#top" className="flex items-center gap-2 text-lg font-black text-indigo-600 sm:text-xl">
+          <a href="/" className="flex items-center gap-2 text-lg font-black text-indigo-600 sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-500 text-lg text-white shadow-sm">☀️</span>
             <span>English<span className="text-amber-500">Daily</span></span>
           </a>
 
           <nav className="hidden items-center gap-2 md:flex" aria-label="Main navigation">
+            <a href="/" className="rounded-xl px-4 py-2 font-bold text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600">Home</a>
             <a href="#top" className="rounded-xl bg-indigo-50 px-4 py-2 font-bold text-indigo-600">Today’s lesson</a>
-            <a href="#lesson-progress" className="rounded-xl px-4 py-2 font-bold text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600">How it works</a>
           </nav>
 
           <button

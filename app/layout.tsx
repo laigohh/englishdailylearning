@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3001";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const metadataBase = new URL(`${protocol}://${host}`);
-  const title = "EnglishDaily — Today's English Lesson";
+  const title = "EnglishDaily — A Little English, Every Day";
   const description =
-    "Listen, learn the key vocabulary, practise it, and finish with a short listening test.";
+    "Build your English with one short daily video, useful vocabulary practice, and a listening test.";
 
   return {
     metadataBase,
@@ -28,10 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: "/og.png",
+          url: "/og-home.png",
           width: 1731,
           height: 909,
-          alt: "EnglishDaily — Meet new people with confidence",
+          alt: "EnglishDaily — A little English, every single day",
         },
       ],
     },
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["/og.png"],
+      images: ["/og-home.png"],
     },
   };
 }
