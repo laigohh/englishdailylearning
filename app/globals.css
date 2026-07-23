@@ -63,6 +63,54 @@ iframe:focus-visible {
   animation: pop-in 220ms ease-out both;
 }
 
+.prose-copy h2 {
+  margin-top: 2.25rem;
+  color: #1e293b;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.prose-copy h2:first-child {
+  margin-top: 0;
+}
+
+.prose-copy p,
+.prose-copy li {
+  color: #475569;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.prose-copy p {
+  margin-top: 1rem;
+}
+
+.prose-copy ul,
+.prose-copy ol {
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+}
+
+.prose-copy ul {
+  list-style: disc;
+}
+
+.prose-copy ol {
+  list-style: decimal;
+}
+
+.prose-copy li + li {
+  margin-top: 0.5rem;
+}
+
+.prose-copy a:not(.btn-press) {
+  color: #4f46e5;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

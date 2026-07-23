@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import SiteFooter from "./SiteFooter";
+import SiteHeader from "./SiteHeader";
 
 const TODAY_URL = "/daily/2026-07-22";
 
@@ -39,75 +41,6 @@ const METHOD = [
   },
 ];
 
-function HomeHeader() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  const links = [
-    ["🏠", "Home", "#top"],
-    ["☀️", "Today’s lesson", TODAY_URL],
-    ["🧭", "How it works", "#how-it-works"],
-  ];
-
-  return (
-    <>
-      <header className="sticky top-0 z-40 border-b-2 border-slate-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-          <a href="#top" className="flex items-center gap-2 text-lg font-black text-indigo-600 sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-500 text-lg text-white shadow-sm">☀️</span>
-            <span>English<span className="text-amber-500">Daily</span></span>
-          </a>
-
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-            <a href="#top" className="rounded-xl bg-indigo-50 px-4 py-2 font-bold text-indigo-600">Home</a>
-            <a href={TODAY_URL} className="rounded-xl px-4 py-2 font-bold text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600">Today’s lesson</a>
-            <a href="#how-it-works" className="rounded-xl px-4 py-2 font-bold text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600">How it works</a>
-          </nav>
-
-          <a href={TODAY_URL} className="btn-press hidden border-indigo-700 bg-indigo-500 px-4 py-2 text-sm text-white hover:bg-indigo-400 sm:inline-block md:hidden lg:inline-block">Start today →</a>
-
-          <button
-            type="button"
-            className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600 sm:hidden"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="home-mobile-menu"
-            aria-label="Toggle menu"
-          >
-            <span className="text-2xl leading-none" aria-hidden>{open ? "×" : "≡"}</span>
-          </button>
-        </div>
-      </header>
-
-      <div
-        id="home-mobile-menu"
-        aria-hidden={!open}
-        className={`fixed inset-0 z-30 bg-white/95 pt-16 backdrop-blur-lg transition-opacity sm:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      >
-        <nav className="mx-auto flex h-full max-w-md flex-col justify-center gap-2 px-6 pb-24" aria-label="Mobile navigation">
-          {links.map(([emoji, label, href]) => (
-            <a
-              key={href}
-              href={href}
-              tabIndex={open ? 0 : -1}
-              onClick={() => setOpen(false)}
-              className="rounded-2xl px-5 py-4 text-2xl font-black text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
-            >
-              <span aria-hidden className="mr-3">{emoji}</span>{label}
-            </a>
-          ))}
-        </nav>
-      </div>
-    </>
-  );
-}
-
 function LessonPreview() {
   return (
     <div className="relative mx-auto w-full max-w-md">
@@ -140,7 +73,7 @@ function LessonPreview() {
           ))}
         </div>
 
-        <a href={TODAY_URL} className="btn-press mt-4 block w-full border-indigo-700 bg-indigo-500 px-5 py-3 text-center text-white hover:bg-indigo-400">Start today’s lesson →</a>
+        <Link href={TODAY_URL} className="btn-press mt-4 block w-full border-indigo-700 bg-indigo-500 px-5 py-3 text-center text-white hover:bg-indigo-400">Start today’s lesson →</Link>
       </div>
     </div>
   );
@@ -149,7 +82,7 @@ function LessonPreview() {
 export default function HomePage() {
   return (
     <div id="top" className="min-h-screen">
-      <HomeHeader />
+      <SiteHeader />
 
       <main>
         <section className="overflow-hidden">
@@ -160,7 +93,7 @@ export default function HomePage() {
               <p className="mx-auto mt-5 max-w-xl text-lg font-semibold leading-relaxed text-slate-500 lg:mx-0">Turn the videos you watch into English you can actually use. One topic, useful vocabulary, and a short listening challenge every day.</p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-                <a href={TODAY_URL} className="btn-press border-indigo-700 bg-indigo-500 px-7 py-4 text-lg text-white hover:bg-indigo-400">Start today’s lesson →</a>
+                <Link href={TODAY_URL} className="btn-press border-indigo-700 bg-indigo-500 px-7 py-4 text-lg text-white hover:bg-indigo-400">Start today’s lesson →</Link>
                 <a href="#how-it-works" className="btn-press border-slate-300 bg-white px-7 py-4 text-lg text-slate-600 hover:bg-slate-50">See how it works</a>
               </div>
 
@@ -210,7 +143,7 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-            <a href={TODAY_URL} className="btn-press whitespace-nowrap border-amber-600 bg-amber-400 px-7 py-4 text-center text-lg text-amber-950 hover:bg-amber-300">Practise now →</a>
+            <Link href={TODAY_URL} className="btn-press whitespace-nowrap border-amber-600 bg-amber-400 px-7 py-4 text-center text-lg text-amber-950 hover:bg-amber-300">Practise now →</Link>
           </div>
         </section>
 
@@ -241,21 +174,12 @@ export default function HomePage() {
             <span className="text-5xl" aria-hidden>☀️</span>
             <h2 className="mt-4 text-3xl font-black text-slate-800">Ready for today’s English?</h2>
             <p className="mx-auto mt-3 max-w-lg font-semibold text-slate-500">Start with one video. Finish knowing five useful expressions—and understanding more than you did ten minutes ago.</p>
-            <a href={TODAY_URL} className="btn-press mt-7 inline-block border-indigo-700 bg-indigo-500 px-8 py-4 text-lg text-white hover:bg-indigo-400">Start today’s lesson →</a>
+            <Link href={TODAY_URL} className="btn-press mt-7 inline-block border-indigo-700 bg-indigo-500 px-8 py-4 text-lg text-white hover:bg-indigo-400">Start today’s lesson →</Link>
           </div>
         </section>
       </main>
 
-      <footer className="border-t-2 border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row">
-          <p className="font-bold">☀️ EnglishDaily — a little English every day.</p>
-          <nav className="flex gap-5" aria-label="Footer navigation">
-            <a href="#top" className="font-semibold hover:text-indigo-600">Home</a>
-            <a href={TODAY_URL} className="font-semibold hover:text-indigo-600">Today’s lesson</a>
-            <a href="#how-it-works" className="font-semibold hover:text-indigo-600">How it works</a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

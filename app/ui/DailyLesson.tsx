@@ -1,97 +1,18 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { createContext, FormEvent, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import type { Lesson } from "../data/lessons";
+import SiteFooter from "./SiteFooter";
+import SiteHeader from "./SiteHeader";
 
-type VocabularyWord = {
-  word: string;
-  type: string;
-  pronunciation: string;
-  definition: string;
-  example: string;
-};
+const LessonContext = createContext<Lesson | null>(null);
 
-type ListeningQuestion = {
-  question: string;
-  options: string[];
-  answer: number;
-};
-
-const LESSON = {
-  id: "2026-07-22-meeting-new-people",
-  date: "Wednesday, July 22",
-  level: "A2–B1",
-  duration: "10 min",
-  title: "Meet new people with confidence",
-  intro:
-    "Today, you’ll hear how English speakers start a friendly conversation, make someone feel comfortable, and leave a good first impression.",
-  youtubeId: "-o4QHfgvqRY",
-  vocabulary: [
-    {
-      word: "approach",
-      type: "verb",
-      pronunciation: "/əˈprəʊtʃ/",
-      definition: "to move towards someone in order to speak to them",
-      example: "Maya approached the new student and introduced herself.",
-    },
-    {
-      word: "break the ice",
-      type: "phrase",
-      pronunciation: "/breɪk ði aɪs/",
-      definition: "to make people feel more relaxed when they first meet",
-      example: "A simple question can help break the ice.",
-    },
-    {
-      word: "mingle",
-      type: "verb",
-      pronunciation: "/ˈmɪŋ.ɡəl/",
-      definition: "to move around and talk to several people at a social event",
-      example: "Try to mingle instead of staying with one friend all evening.",
-    },
-    {
-      word: "impression",
-      type: "noun",
-      pronunciation: "/ɪmˈpreʃ.ən/",
-      definition: "the opinion or feeling you form about someone",
-      example: "Her warm smile made a great first impression.",
-    },
-    {
-      word: "wrap up",
-      type: "phrasal verb",
-      pronunciation: "/ræp ʌp/",
-      definition: "to finish an activity or conversation",
-      example: "I should wrap up our chat and get back to work.",
-    },
-  ] as VocabularyWord[],
-  listeningQuestions: [
-    {
-      question: "What is the main purpose of the conversation?",
-      options: [
-        "To meet someone new",
-        "To arrange a formal interview",
-        "To complain about an event",
-      ],
-      answer: 0,
-    },
-    {
-      question: "Which strategy helps the speakers break the ice?",
-      options: [
-        "They discuss a difficult problem",
-        "They ask a simple, friendly question",
-        "They avoid talking about themselves",
-      ],
-      answer: 1,
-    },
-    {
-      question: "How does the conversation end?",
-      options: [
-        "One speaker leaves without saying anything",
-        "They immediately plan a holiday together",
-        "They politely say they hope to talk again",
-      ],
-      answer: 2,
-    },
-  ] as ListeningQuestion[],
-};
+function useLesson() {
+  const lesson = useContext(LessonContext);
+  if (!lesson) throw new Error("DailyLesson components must be rendered inside LessonContext.");
+  return lesson;
+}
 
 const STEPS = [
   { short: "Listen", title: "First listen", emoji: "▶️" },
@@ -120,14 +41,15 @@ function scrollToLesson() {
 }
 
 function Video({ test = false }: { test?: boolean }) {
+  const lesson = useLesson();
   return (
     <>
       <div className="card-pop overflow-hidden border-indigo-100 bg-slate-950 p-2 sm:p-3">
         <div className="aspect-video overflow-hidden rounded-[1.15rem]">
           <iframe
             className="h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${LESSON.youtubeId}?rel=0`}
-            title={test ? `${LESSON.title} listening test` : LESSON.title}
+            src={`https://www.youtube-nocookie.com/embed/${lesson.youtubeId}?rel=0`}
+            title={test ? `${lesson.title} listening test` : lesson.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
@@ -140,71 +62,6 @@ function Video({ test = false }: { test?: boolean }) {
             ? "Try to listen without subtitles this time. You can replay the video before submitting your answers."
             : "Listen once for the main idea. Don’t worry about understanding every word yet."}
         </p>
-      </div>
-    </>
-  );
-}
-
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  const links = [
-    ["🏠", "Home", "/"],
-    ["☀️", "Today’s lesson", "#top"],
-  ];
-
-  return (
-    <>
-      <header className="sticky top-0 z-40 border-b-2 border-slate-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-          <a href="/" className="flex items-center gap-2 text-lg font-black text-indigo-600 sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-500 text-lg text-white shadow-sm">☀️</span>
-            <span>English<span className="text-amber-500">Daily</span></span>
-          </a>
-
-          <nav className="hidden items-center gap-2 md:flex" aria-label="Main navigation">
-            <a href="/" className="rounded-xl px-4 py-2 font-bold text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600">Home</a>
-            <a href="#top" className="rounded-xl bg-indigo-50 px-4 py-2 font-bold text-indigo-600">Today’s lesson</a>
-          </nav>
-
-          <button
-            type="button"
-            className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600 md:hidden"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label="Toggle menu"
-          >
-            <span className="text-2xl leading-none" aria-hidden>{menuOpen ? "×" : "≡"}</span>
-          </button>
-        </div>
-      </header>
-
-      <div
-        id="mobile-menu"
-        aria-hidden={!menuOpen}
-        className={`fixed inset-0 z-30 bg-white/95 pt-16 backdrop-blur-lg transition-opacity md:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      >
-        <nav className="mx-auto flex h-full max-w-md flex-col justify-center gap-2 px-6 pb-24" aria-label="Mobile navigation">
-          {links.map(([emoji, label, href]) => (
-            <a
-              key={href}
-              href={href}
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-              className="rounded-2xl px-5 py-4 text-2xl font-black text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
-            >
-              <span aria-hidden className="mr-3">{emoji}</span>{label}
-            </a>
-          ))}
-        </nav>
       </div>
     </>
   );
@@ -259,9 +116,10 @@ function StepProgress({
 }
 
 function LearnWords({ onComplete }: { onComplete: () => void }) {
+  const lesson = useLesson();
   const [index, setIndex] = useState(0);
-  const word = LESSON.vocabulary[index];
-  const isLast = index === LESSON.vocabulary.length - 1;
+  const word = lesson.vocabulary[index];
+  const isLast = index === lesson.vocabulary.length - 1;
 
   function next() {
     if (isLast) {
@@ -274,9 +132,9 @@ function LearnWords({ onComplete }: { onComplete: () => void }) {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
-        <span className="text-sm font-extrabold text-slate-500">Word {index + 1} of {LESSON.vocabulary.length}</span>
+        <span className="text-sm font-extrabold text-slate-500">Word {index + 1} of {lesson.vocabulary.length}</span>
         <div className="h-2.5 w-32 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-          <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${((index + 1) / LESSON.vocabulary.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${((index + 1) / lesson.vocabulary.length) * 100}%` }} />
         </div>
       </div>
 
@@ -333,16 +191,17 @@ function LearnWords({ onComplete }: { onComplete: () => void }) {
 }
 
 function MatchingPractice({ onComplete }: { onComplete: (score: number) => void }) {
+  const lesson = useLesson();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const question = LESSON.vocabulary[index];
+  const question = lesson.vocabulary[index];
   const options = useMemo(() => {
-    const others = LESSON.vocabulary.filter((_, wordIndex) => wordIndex !== index);
+    const others = lesson.vocabulary.filter((_, wordIndex) => wordIndex !== index);
     return [question, others[(index + 1) % others.length], others[(index + 2) % others.length]]
       .map((item) => item.definition)
       .sort((a, b) => a.localeCompare(b));
-  }, [index, question]);
+  }, [index, lesson.vocabulary, question]);
   const correctIndex = options.indexOf(question.definition);
 
   function choose(optionIndex: number) {
@@ -353,7 +212,7 @@ function MatchingPractice({ onComplete }: { onComplete: (score: number) => void 
 
   function next() {
     const finalScore = score + (selected === correctIndex ? 0 : 0);
-    if (index === LESSON.vocabulary.length - 1) {
+    if (index === lesson.vocabulary.length - 1) {
       onComplete(finalScore);
       return;
     }
@@ -365,7 +224,7 @@ function MatchingPractice({ onComplete }: { onComplete: (score: number) => void 
     <div>
       <div className="mb-5 flex items-center justify-between gap-3">
         <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-indigo-700">Activity 1 · Match</span>
-        <span className="text-sm font-extrabold text-slate-400">{index + 1}/{LESSON.vocabulary.length}</span>
+        <span className="text-sm font-extrabold text-slate-400">{index + 1}/{lesson.vocabulary.length}</span>
       </div>
       <h3 className="text-xl font-black text-slate-800">What does <span className="text-indigo-600">“{question.word}”</span> mean?</h3>
       <div className="mt-5 grid gap-3">
@@ -390,7 +249,7 @@ function MatchingPractice({ onComplete }: { onComplete: (score: number) => void 
         <div className="pop-in mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-indigo-100 bg-indigo-50 p-4 sm:flex-row sm:items-center">
           <p className="font-extrabold text-slate-700">{selected === correctIndex ? "That’s right! 🎉" : "Good try — the correct definition is highlighted."}</p>
           <button type="button" onClick={next} className="btn-press shrink-0 border-indigo-700 bg-indigo-500 px-5 py-2.5 text-white hover:bg-indigo-400">
-            {index === LESSON.vocabulary.length - 1 ? "Start dictation" : "Next word"} →
+            {index === lesson.vocabulary.length - 1 ? "Start dictation" : "Next word"} →
           </button>
         </div>
       )}
@@ -399,11 +258,12 @@ function MatchingPractice({ onComplete }: { onComplete: (score: number) => void 
 }
 
 function DictationPractice({ matchScore, onComplete }: { matchScore: number; onComplete: () => void }) {
+  const lesson = useLesson();
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<"correct" | "wrong" | null>(null);
   const [score, setScore] = useState(0);
-  const word = LESSON.vocabulary[index];
+  const word = lesson.vocabulary[index];
 
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -415,7 +275,7 @@ function DictationPractice({ matchScore, onComplete }: { matchScore: number; onC
   }
 
   function next() {
-    if (index === LESSON.vocabulary.length - 1) {
+    if (index === lesson.vocabulary.length - 1) {
       onComplete();
       return;
     }
@@ -428,7 +288,7 @@ function DictationPractice({ matchScore, onComplete }: { matchScore: number; onC
     <div className="pop-in">
       <div className="mb-5 flex items-center justify-between gap-3">
         <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">Activity 2 · Dictation</span>
-        <span className="text-sm font-extrabold text-slate-400">{index + 1}/{LESSON.vocabulary.length}</span>
+        <span className="text-sm font-extrabold text-slate-400">{index + 1}/{lesson.vocabulary.length}</span>
       </div>
       <h3 className="text-xl font-black text-slate-800">Listen and type the word or phrase.</h3>
       <p className="mt-2 font-semibold text-slate-500">You can replay it as many times as you need.</p>
@@ -458,14 +318,14 @@ function DictationPractice({ matchScore, onComplete }: { matchScore: number; onC
 
         {result === "correct" ? (
           <button type="button" onClick={next} className="btn-press mt-5 w-full border-indigo-700 bg-indigo-500 px-5 py-3 text-white hover:bg-indigo-400 sm:w-auto">
-            {index === LESSON.vocabulary.length - 1 ? "Go to listening test" : "Next word"} →
+            {index === lesson.vocabulary.length - 1 ? "Go to listening test" : "Next word"} →
           </button>
         ) : (
           <button type="submit" disabled={!answer.trim()} className="btn-press mt-5 w-full border-indigo-700 bg-indigo-500 px-5 py-3 text-white hover:bg-indigo-400 sm:w-auto">Check spelling</button>
         )}
       </form>
 
-      <p className="mt-6 text-sm font-bold text-slate-400">Match score: {matchScore}/{LESSON.vocabulary.length} · Dictation score: {score}/{LESSON.vocabulary.length}</p>
+      <p className="mt-6 text-sm font-bold text-slate-400">Match score: {matchScore}/{lesson.vocabulary.length} · Dictation score: {score}/{lesson.vocabulary.length}</p>
     </div>
   );
 }
@@ -489,9 +349,10 @@ function PracticeWords({ onComplete }: { onComplete: () => void }) {
 }
 
 function ListeningTest({ onComplete }: { onComplete: () => void }) {
+  const lesson = useLesson();
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
-  const score = LESSON.listeningQuestions.reduce(
+  const score = lesson.listeningQuestions.reduce(
     (total, question, index) => total + (answers[index] === question.answer ? 1 : 0),
     0,
   );
@@ -511,7 +372,7 @@ function ListeningTest({ onComplete }: { onComplete: () => void }) {
       </div>
 
       <div className="mt-7 grid gap-7">
-        {LESSON.listeningQuestions.map((question, questionIndex) => (
+        {lesson.listeningQuestions.map((question, questionIndex) => (
           <fieldset key={question.question}>
             <legend className="font-black text-slate-800"><span className="mr-2 text-indigo-500">{questionIndex + 1}.</span>{question.question}</legend>
             <div className="mt-3 grid gap-2.5">
@@ -542,7 +403,7 @@ function ListeningTest({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={submit}
-          disabled={Object.keys(answers).length !== LESSON.listeningQuestions.length}
+          disabled={Object.keys(answers).length !== lesson.listeningQuestions.length}
           className="btn-press mt-7 w-full border-indigo-700 bg-indigo-500 px-6 py-3.5 text-white hover:bg-indigo-400 sm:w-auto"
         >
           Check my answers
@@ -551,7 +412,7 @@ function ListeningTest({ onComplete }: { onComplete: () => void }) {
         <div className="pop-in mt-8 rounded-3xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center sm:p-8">
           <div className="text-5xl" aria-hidden>{score === 3 ? "🏆" : "👏"}</div>
           <h3 className="mt-3 text-2xl font-black text-slate-800">Today’s lesson is complete!</h3>
-          <p className="mt-2 font-bold text-slate-500">You scored {score} out of {LESSON.listeningQuestions.length} on the listening test.</p>
+          <p className="mt-2 font-bold text-slate-500">You scored {score} out of {lesson.listeningQuestions.length} on the listening test.</p>
           <p className="mx-auto mt-3 max-w-md font-semibold text-slate-500">Come back tomorrow for a new video, new vocabulary, and another chance to grow your English.</p>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="btn-press mt-6 border-emerald-700 bg-emerald-500 px-6 py-3 text-white hover:bg-emerald-400">Back to today’s topic ↑</button>
         </div>
@@ -560,15 +421,19 @@ function ListeningTest({ onComplete }: { onComplete: () => void }) {
   );
 }
 
-export default function DailyLesson() {
+export default function DailyLesson({ lesson, children }: { lesson: Lesson; children?: ReactNode }) {
+  const [pageView, setPageView] = useState<"practice" | "notes">("practice");
   const [stage, setStage] = useState(0);
   const [maxStage, setMaxStage] = useState(0);
   const [lessonComplete, setLessonComplete] = useState(false);
   const [progressLoaded, setProgressLoaded] = useState(false);
 
+  // Browser storage is an external data source, so saved progress is restored
+  // once after the client mounts.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(`lesson-flow:${LESSON.id}:v2`) || "{}");
+      const saved = JSON.parse(localStorage.getItem(`lesson-flow:${lesson.id}:v2`) || "{}");
       const savedMax = Math.min(Math.max(Number(saved.maxStage) || 0, 0), 3);
       const savedStage = Math.min(Math.max(Number(saved.stage) || 0, 0), savedMax);
       setMaxStage(savedMax);
@@ -579,19 +444,20 @@ export default function DailyLesson() {
     } finally {
       setProgressLoaded(true);
     }
-  }, []);
+  }, [lesson.id]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!progressLoaded) return;
     try {
       localStorage.setItem(
-        `lesson-flow:${LESSON.id}:v2`,
+        `lesson-flow:${lesson.id}:v2`,
         JSON.stringify({ stage, maxStage, lessonComplete }),
       );
     } catch {
       // Progress stays session-only if browser storage is unavailable.
     }
-  }, [stage, maxStage, lessonComplete, progressLoaded]);
+  }, [stage, maxStage, lessonComplete, progressLoaded, lesson.id]);
 
   function goToStage(nextStage: number) {
     if (nextStage > maxStage) return;
@@ -603,6 +469,13 @@ export default function DailyLesson() {
     setMaxStage((current) => Math.max(current, nextStage));
     setStage(nextStage);
     scrollToLesson();
+  }
+
+  function switchPageView(nextView: "practice" | "notes") {
+    setPageView(nextView);
+    window.requestAnimationFrame(() => {
+      document.getElementById("lesson-view-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   const stageCopy = [
@@ -629,17 +502,56 @@ export default function DailyLesson() {
   ];
 
   return (
+    <LessonContext.Provider value={lesson}>
     <div id="top" className="min-h-screen">
-      <Header />
+      <SiteHeader />
 
       <main>
-        <section className="mx-auto max-w-5xl px-4 pb-9 pt-12 text-center sm:pt-16">
-          <p className="inline-block rounded-full bg-amber-100 px-4 py-1.5 text-sm font-extrabold text-amber-700">☀️ Topic of the day · {LESSON.date}</p>
-          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-800 sm:text-5xl">Meet new people<br /><span className="text-indigo-600">with confidence.</span></h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold text-slate-500">{LESSON.intro}</p>
+        <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 pt-6 text-sm font-bold text-slate-400" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-indigo-600">Home</Link>
+          <span aria-hidden>/</span>
+          <Link href="/lessons" className="hover:text-indigo-600">Lessons</Link>
+          <span aria-hidden>/</span>
+          <span className="truncate text-slate-600" aria-current="page">{lesson.title}</span>
+        </nav>
+
+        <div id="lesson-view-tabs" className="mx-auto max-w-5xl scroll-mt-24 px-4 pt-5">
+          <div className="mx-auto grid max-w-md grid-cols-2 rounded-2xl border-2 border-slate-200 bg-white p-1.5" role="tablist" aria-label="Lesson view">
+            <button
+              id="practice-tab"
+              type="button"
+              role="tab"
+              aria-selected={pageView === "practice"}
+              aria-controls="practice-panel"
+              onClick={() => switchPageView("practice")}
+              className={`rounded-xl px-4 py-3 font-black transition-colors ${pageView === "practice" ? "bg-indigo-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"}`}
+            >
+              🎯 Practice
+            </button>
+            <button
+              id="notes-tab"
+              type="button"
+              role="tab"
+              aria-selected={pageView === "notes"}
+              aria-controls="notes-panel"
+              onClick={() => switchPageView("notes")}
+              className={`rounded-xl px-4 py-3 font-black transition-colors ${pageView === "notes" ? "bg-indigo-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"}`}
+            >
+              📖 Lesson notes
+            </button>
+          </div>
+        </div>
+
+        <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab" hidden={pageView !== "practice"}>
+        <section className="mx-auto max-w-5xl px-4 pb-9 pt-8 text-center sm:pt-12">
+          <p className="inline-block rounded-full bg-amber-100 px-4 py-1.5 text-sm font-extrabold text-amber-700">☀️ Topic of the day · {lesson.date}</p>
+          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-800 sm:text-5xl">
+            {lesson.titleLead}<br /><span className="text-indigo-600">{lesson.titleAccent}</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold text-slate-500">{lesson.intro}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-extrabold text-indigo-600">{LESSON.level} level</span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-extrabold text-emerald-600">{LESSON.duration}</span>
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-extrabold text-indigo-600">{lesson.level} level</span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-extrabold text-emerald-600">{lesson.duration}</span>
             <span className="rounded-full bg-rose-50 px-3 py-1 text-sm font-extrabold text-rose-600">5 key phrases</span>
           </div>
         </section>
@@ -687,14 +599,14 @@ export default function DailyLesson() {
             <button type="button" onClick={() => goToStage(stage - 1)} className="mx-auto mt-5 block font-extrabold text-slate-400 hover:text-indigo-600">← Review the previous step</button>
           )}
         </section>
-      </main>
-
-      <footer className="mt-12 border-t-2 border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row">
-          <p className="font-bold">☀️ EnglishDaily — a little English every day.</p>
-          <p className="font-semibold">Listen · Learn · Practise · Test</p>
         </div>
-      </footer>
+
+        <div id="notes-panel" role="tabpanel" aria-labelledby="notes-tab" hidden={pageView !== "notes"}>
+          {children}
+        </div>
+      </main>
+      <SiteFooter />
     </div>
+    </LessonContext.Provider>
   );
 }
